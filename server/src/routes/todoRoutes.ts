@@ -6,11 +6,12 @@ import {
     updateTodo,
     deleteTodo,
 } from "../controllers/todoControllers";
+import { protect } from "../middleware/authMiddleware";
 
 const router = Router();
 
 // CRUD routes
-router.post("/todos", createTodo);
+router.post("/todos", protect, createTodo);
 router.get("/todos", getTodos);
 router.get("/todos/:id", getTodoById);
 router.put("/todos/:id", updateTodo);

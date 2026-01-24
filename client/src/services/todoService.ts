@@ -29,6 +29,7 @@ export const createTodo = async (title: string): Promise<TodoType | null> => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title }),
+      credentials: 'include'
     });
     if (!response.ok) throw new Error("Failed to create todo");
     const data: TodoType = await response.json();

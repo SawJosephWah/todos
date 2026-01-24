@@ -1,11 +1,14 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { type TodoType } from "../types/TodoType";
 import { fetchTodos, createTodo, deleteTodo, updateTodo } from "../services/todoService";
+import { useAppSelector } from "../store/hooks";
 
 const Notelist = () => {
     const [todos, setTodos] = useState<TodoType[]>([]);
     const [newTitle, setNewTitle] = useState("");
     const [editId, setEditId] = useState<string | null>(null);
+
+    const { userInfo } = useAppSelector((state) => state.auth);
 
     // Fetch todos on mount
     useEffect(() => {
@@ -61,12 +64,16 @@ const Notelist = () => {
         setNewTitle(""); // clear input
     };
 
+    const checkAuthAndAuthorize = (userId: string) => {
+        return userInfo && (userInfo._id === userId);
+    }
+
     return (
         <div className="max-w-md mx-auto mt-10 p-6 bg-white shadow rounded">
             <h1 className="text-2xl font-bold mb-4 text-center">Todo List</h1>
 
             {/* Form for input + button */}
-            <form className="flex mb-4" onSubmit={handleSubmit}>
+            {userInfo && <form className="flex mb-4" onSubmit={handleSubmit}>
                 <input
                     type="text"
                     placeholder="Enter a todo..."
@@ -92,7 +99,8 @@ const Notelist = () => {
                         Cancel
                     </button>
                 )}
-            </form>
+            </form>}
+
 
             {/* Todo list */}
             <ul className="space-y-2">
@@ -104,7 +112,7 @@ const Notelist = () => {
                         <span>{todo.title}</span>
 
                         {/* Edit + Delete buttons */}
-                        <div className="space-x-2">
+                        {checkAuthAndAuthorize(todo.userId) && <div className="space-x-2">
                             <button
                                 onClick={() => handleEdit(todo)}
                                 className="bg-yellow-400 text-white px-2 py-1 rounded hover:bg-yellow-500"
@@ -117,7 +125,8 @@ const Notelist = () => {
                             >
                                 Delete
                             </button>
-                        </div>
+                        </div>}
+
                     </li>
                 ))}
             </ul>
